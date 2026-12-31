@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>FluidAnims search</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:2em auto;padding:0 1em;color:#222;background:#fff}
+form{display:flex;gap:.5em}input[type=search]{flex:1;font:inherit;padding:.6em;border:1px solid #888;border-radius:6px}
+button{font:inherit;padding:.6em 1.2em;border:0;border-radius:6px;background:#1d5fa8;color:#fff;cursor:pointer}
+label{display:block;margin:.6em 0}#info{color:#555}article{border-top:1px solid #ddd;padding:1em 0}
+h2{font-size:1.1em;margin:0}a{color:#1d5fa8}.meta{color:#555;font-size:.9em}
+.wrote{background:#d9f2dd;color:#14532d;border-radius:4px;padding:.1em .5em}
+li{margin:.4em 0;overflow-wrap:anywhere}mark{background:#ffe066}
+</style>
+<h1>FluidAnims search</h1>
+<form><input type="search" id="q" aria-label="Name to search for" placeholder="Type a name, e.g. Loopy13" autofocus>
+<button>Search</button></form>
+<label><input type="checkbox" id="partial"> Include partial matches (Loopy also finds Loopy13)</label>
+<input type="checkbox" id="nolists" hidden><p id="info" role="status"></p><div id="results"></div>
+<script>const FILES = ["6eb4d867189c.bin", "09807d6824b0.bin", "1512de2a21a8.bin", "e64d225cc215.bin", "6d09d0158a63.bin", "91e314d605ab.bin", "5cbc4b0934c3.bin", "10cc202fc4cb.bin", "7514fa24002b.bin", "4efe07e7fc90.bin", "0a1ecab0d42f.bin"];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; };
+const pages = []; let ready = false, turn = 0;
+async function load() {
+  let done = 0;
+  const parts = new Array(FILES.length), queue = FILES.map((f, i) => [f, i]);
+  const worker = async () => {
+    while (queue.length) {
+      const [name, i] = queue.shift();
+      const res = await fetch('data/' + name);
+      if (!res.ok) throw new Error(name);
+      parts[i] = JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text());
+      $('info').textContent = 'Loading... ' + Math.round(100 * ++done / FILES.length) + '%';
+    }
+  };
+  await Promise.all([1, 2, 3, 4].map(worker));
+  for (const part of parts) for (const p of part) pages.push(p);
+  ready = true; run();
+}
+async function run(e) {
+  if (e) e.preventDefault();
+  if (!ready) return;
+  const mine = ++turn, q = $('q').value.trim(), low = q.toLowerCase(), partial = $('partial').checked, hide = $('nolists').checked;
+  const n = pages.length.toLocaleString() + ' saved pages';
+  $('results').replaceChildren();
+  if (!q) { $('info').textContent = 'Ready to search ' + n + '.'; return; }
+  $('info').textContent = 'Searching...';
+  await new Promise(r => setTimeout(r, 20));
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const quick = new RegExp(safe, 'i');
+  const exact = new RegExp(partial ? safe : '(?<![a-z0-9])' + safe + '(?![a-z0-9])', 'gi');
+  const found = [];
+  for (let i = 0; i < pages.length; i++) {
+    if (i % 1000 === 999) { await new Promise(r => setTimeout(r)); if (mine !== turn) return; }
+    const [stamp, url, title, authors, body, list] = pages[i];
+    if (hide && list) continue;
+    const wrote = partial ? authors.some(a => a.includes(low)) : authors.includes(low);
+    const spots = quick.test(body) ? [...body.matchAll(exact)] : [];
+    if (!wrote && !spots.length && !(quick.test(title) && title.match(exact))) continue;
+    const snippets = []; let end = -1;
+    for (const m of spots) {
+      if (m.index < end) continue;
+      const stop = m.index + m[0].length; end = stop + 220;
+      snippets.push([body.slice(Math.max(0, m.index - 90), m.index), m[0], body.slice(stop, end)]);
+      if (snippets.length === 5) break;
+    }
+    found.push({stamp, url, title, wrote, count: spots.length, snippets});
+  }
+  found.sort((a, b) => b.wrote - a.wrote || b.count - a.count);
+  $('info').textContent = found.length + (found.length === 1 ? ' match' : ' matches') + ' in ' + n + '.' +
+    (found.length > 300 ? ' Showing the first 300.' : '');
+  for (const r of found.slice(0, 300)) {
+    const a = el('a', r.title); a.href = 'https://web.archive.org/web/' + r.stamp + '/' + r.url; a.target = '_blank'; a.rel = 'noopener';
+    const h = el('h2'); h.append(a);
+    const meta = el('p', 'Saved ' + r.stamp.replace(/^(....)(..)(..).*/, '$1-$2-$3') + ' ', 'meta');
+    if (r.wrote) meta.append(el('span', 'Posted on this page', 'wrote'));
+    const ul = el('ul');
+    for (const [b, m, c] of r.snippets) { const li = el('li', '...' + b); li.append(el('mark', m), c + '...'); ul.append(li); }
+    const art = el('article'); art.append(h, meta, ul); $('results').append(art);
+  }
+}
+document.querySelector('form').onsubmit = run; $('partial').onchange = $('nolists').onchange = run;
+load().catch(() => { $('info').textContent = "The pages couldn't be loaded. This only works once it's online. Try an up-to-date Chrome, Edge or Firefox on a computer."; });
+</script></html>
