@@ -12,30 +12,29 @@ fieldset{border:0;padding:0;margin:.8em 0 0;display:flex;flex-wrap:wrap;gap:0 1.
 legend{float:left;margin:.6em 0;color:#555}[hidden]{display:none!important}
 .post{white-space:pre-wrap;overflow-wrap:anywhere}.names{display:flex;flex-wrap:wrap;gap:.4em}
 .names button,.small{background:#e8eff8;color:#1d5fa8;padding:.25em .7em}
-html{overflow-x:clip;background:#1e1e1e linear-gradient(#3a3a3a,#1e1e1e 420px) no-repeat}
-body{box-sizing:border-box;min-height:100vh;max-width:900px;margin:0 auto;padding:0 2em 3em;background:#fff}
-header{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.6em;
-min-height:110px;margin:0 0 1.8em;padding:.8em 0;color:#fff}
-header::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);border-bottom:4px solid #fff;
-box-shadow:0 5px 0 #1e1e1e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .02' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03 0 0 0 0 .13 0 0 0 0 .27 2.6 0 0 0 -.9'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#3f7fb8,#2a65a0)}
-@media(max-width:600px){body{padding:0 1em 2em}}
-header h1{margin:0;font-size:1.5em;line-height:1.2}header p{margin:0;font-size:.85em;color:#d5e4f7}
-nav{display:flex;flex-wrap:wrap;gap:.4em}
-nav a{color:#fff;text-decoration:none;font-weight:600;padding:.4em .9em;border:1px solid #6d9bd4;border-radius:5px;
-background:linear-gradient(#3a78c4,#245fa8)}nav a:hover,nav a:focus-visible{background:#0f3263}
+html{overflow-x:clip;background:#202020 url(art/page.png) repeat-x 0 183px}
+body{box-sizing:border-box;min-height:100vh;max-width:920px;margin:0 auto;padding:0 2em 2em;background:#fff;
+display:flex;flex-direction:column}
+header{position:relative;isolation:isolate;box-sizing:border-box;height:183px;display:flex;align-items:center;
+justify-content:space-between;gap:1em;color:#fff}
+header::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:url(art/bar.png) repeat-x 50% 0}
+h1{margin:0;line-height:0}h1 img{max-width:100%;height:auto}
+header p{margin:0;font-weight:600;text-shadow:1px 1px 3px #0a2540,0 0 6px #0a2540}
+nav{display:flex;gap:5px;margin:8px 0 1.6em}nav a{flex:0 1 123px;line-height:0}nav img{width:100%;height:auto}
+nav a:hover{filter:brightness(1.12)}nav a:focus-visible{outline:3px solid #1d5fa8;outline-offset:2px}
 fieldset,input[type=search]{min-width:0}
+footer{margin-top:auto;padding-top:2.5em;color:#595959;font-size:.85em}
+@media(max-width:640px){body{padding:0 1em 1.5em}header p{display:none}}
 </style>
-<header><div><h1>FluidAnims search</h1><p>Fan archive of the old forum</p></div>
-<nav aria-label="Old site"><a href="https://web.archive.org/web/20120721042328/http://www.fluidanims.com:80/rhg/">RHG</a>
-<a href="https://web.archive.org/web/20120813181339/http://www.fluidanims.com:80/FAelite/phpBB3/index.php">Forums</a>
-<a href="https://web.archive.org/web/20110512204225/http://www.fluidanims.com/">Front page</a></nav></header>
+<header><h1><img src="art/logo.png" width="391" height="128" alt="FluidAnims search"></h1><p>Searchable fan archive</p></header>
+<nav aria-label="Old site"><a href="https://web.archive.org/web/20110512204225/http://www.fluidanims.com/" title="Home on the old site"><img src="art/home.png" width="123" height="75" alt="Home"></a><a href="https://web.archive.org/web/20120804052819/http://www.fluidanims.com:80/portal2/browse.php" title="Portal on the old site"><img src="art/portal.png" width="123" height="75" alt="Portal"></a><a href="https://web.archive.org/web/20120813181339/http://www.fluidanims.com:80/FAelite/phpBB3/index.php" title="Forum on the old site"><img src="art/forum.png" width="123" height="75" alt="Forum"></a><a href="https://web.archive.org/web/20120721042328/http://www.fluidanims.com:80/rhg/" title="RHG on the old site"><img src="art/rhg.png" width="123" height="75" alt="RHG"></a></nav>
 <form><input type="search" id="q" aria-label="Name to search for" placeholder="Type a name, e.g. Loopy" autofocus>
 <button>Search</button></form>
 <fieldset><legend>Search for</legend>
 <label><input type="radio" name="mode" id="bytext" checked> Any text</label>
 <label><input type="radio" name="mode" id="byuser"> Posts by a username</label></fieldset>
 <label id="partialrow"><input type="checkbox" id="partial"> Include partial matches (Loopy also finds Loopy13)</label>
-<input type="checkbox" id="nolists" hidden><p id="info" role="status"></p><div id="results"></div>
+<input type="checkbox" id="nolists" hidden><p id="info" role="status"></p><div id="results"></div><footer>Original FluidAnims art used with permission from Stone. Posts belong to the people who wrote them.</footer>
 <script>const FILES = ["3019aa259480.bin", "77fea9d67e69.bin", "0db94e37e598.bin", "2a5f4c4801f1.bin", "a7d1974bf8e5.bin", "4c3726004acd.bin", "c15e55a82243.bin", "5283f1cf2101.bin", "d4f87d8f0322.bin", "1c7459100982.bin", "214cd970c207.bin", "0ad94af86c3c.bin", "b8909bb149e2.bin", "fb7781f430f0.bin", "de79c167add3.bin", "32b5e8a0bed0.bin", "f2305041d91a.bin", "55ce8fffc0de.bin", "9f4b51f801c7.bin", "c63b93d42b3f.bin", "af6072e450fc.bin", "93678d06f49a.bin", "12f30beab003.bin", "b6dd61259d55.bin", "d2ab87d7c20e.bin", "ae30c96b4598.bin", "cfbddbfd575e.bin", "d6bef7c798a9.bin", "05b1f3bdf0a5.bin", "01e7eba6b58c.bin", "07c987ce497d.bin", "b16cbf0b8f9d.bin", "98fc5372ec4e.bin", "bcd4db43cf4c.bin", "e9bd6448ae25.bin"], POST_FILES = ["08ed2c478b1a.bin", "a762b236c2fc.bin", "c3f8b28cbe37.bin", "fb13a54e30be.bin", "1c7fe8e0ae18.bin", "4c756396ffb8.bin"];
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; };
