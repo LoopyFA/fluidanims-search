@@ -8,13 +8,32 @@ label{display:block;margin:.6em 0}#info{color:#555}article{border-top:1px solid 
 h2{font-size:1.1em;margin:0}a{color:#1d5fa8}.meta{color:#555;font-size:.9em}
 .wrote{background:#d9f2dd;color:#14532d;border-radius:4px;padding:.1em .5em}
 li{margin:.4em 0;overflow-wrap:anywhere}mark{background:#ffe066}
+fieldset{border:0;padding:0;margin:.8em 0 0;display:flex;flex-wrap:wrap;gap:0 1.2em}
+legend{float:left;margin:.6em 0;color:#555}[hidden]{display:none!important}
+.post{white-space:pre-wrap;overflow-wrap:anywhere}.names{display:flex;flex-wrap:wrap;gap:.4em}
+.names button,.small{background:#e8eff8;color:#1d5fa8;padding:.25em .7em}
+body{overflow-x:clip}header{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.5em 1.6em;
+min-height:84px;margin:-2em 0 1.8em;padding:.6em 0 calc(.6em + 4px);color:#fff}
+header::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);border-bottom:4px solid #0f3263;
+background:repeating-linear-gradient(115deg,#ffffff0d 0 14px,#0000 14px 34px) #1c5296}
+header h1{margin:0;font-size:1.5em;line-height:1.2}header p{margin:0;font-size:.85em;color:#d5e4f7}
+nav{display:flex;flex-wrap:wrap;gap:.4em}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:.4em .9em;border:1px solid #6d9bd4;border-radius:5px;
+background:linear-gradient(#3a78c4,#245fa8)}nav a:hover,nav a:focus-visible{background:#0f3263}
+fieldset,input[type=search]{min-width:0}
 </style>
-<h1>FluidAnims search</h1>
+<header><div><h1>FluidAnims search</h1><p>Fan archive of the old forum</p></div>
+<nav aria-label="Old site"><a href="https://web.archive.org/web/20120721042328/http://www.fluidanims.com:80/rhg/">RHG</a>
+<a href="https://web.archive.org/web/20120813181339/http://www.fluidanims.com:80/FAelite/phpBB3/index.php">Forums</a>
+<a href="https://web.archive.org/web/20110512204225/http://www.fluidanims.com/">Front page</a></nav></header>
 <form><input type="search" id="q" aria-label="Name to search for" placeholder="Type a name, e.g. Loopy" autofocus>
 <button>Search</button></form>
-<label><input type="checkbox" id="partial"> Include partial matches (Loopy also finds Loopy13)</label>
+<fieldset><legend>Search for</legend>
+<label><input type="radio" name="mode" id="bytext" checked> Any text</label>
+<label><input type="radio" name="mode" id="byuser"> Posts by a username</label></fieldset>
+<label id="partialrow"><input type="checkbox" id="partial"> Include partial matches (Loopy also finds Loopy13)</label>
 <input type="checkbox" id="nolists" hidden><p id="info" role="status"></p><div id="results"></div>
-<script>const FILES = ["8560f125a1c3.bin", "0801d0dc1edc.bin", "d80cf3e3557f.bin", "76204edc1018.bin", "11e28cb564a6.bin", "9da80c06a35a.bin", "b26216873baf.bin", "d22e5d7bdd0c.bin", "7b2b1f39b2f6.bin", "373b55018b54.bin", "71780f48b7dc.bin", "5f9adcc5e5f4.bin", "55355c882afd.bin", "c5d7cf6532c5.bin", "f3cb57bbd338.bin", "d45fb9112680.bin", "57848f320d34.bin", "635268825bb8.bin", "83e7a727b089.bin", "0a761ad0997f.bin", "9ab4f3d31d4e.bin", "c0c7da9bd243.bin", "12f30beab003.bin", "b6dd61259d55.bin", "d2ab87d7c20e.bin", "ae30c96b4598.bin", "cfbddbfd575e.bin", "d6bef7c798a9.bin", "05b1f3bdf0a5.bin", "01e7eba6b58c.bin", "07c987ce497d.bin", "b16cbf0b8f9d.bin", "98fc5372ec4e.bin", "bcd4db43cf4c.bin", "e9bd6448ae25.bin"];
+<script>const FILES = ["3019aa259480.bin", "77fea9d67e69.bin", "0db94e37e598.bin", "2a5f4c4801f1.bin", "a7d1974bf8e5.bin", "4c3726004acd.bin", "c15e55a82243.bin", "5283f1cf2101.bin", "d4f87d8f0322.bin", "1c7459100982.bin", "214cd970c207.bin", "0ad94af86c3c.bin", "b8909bb149e2.bin", "fb7781f430f0.bin", "de79c167add3.bin", "32b5e8a0bed0.bin", "f2305041d91a.bin", "55ce8fffc0de.bin", "9f4b51f801c7.bin", "c63b93d42b3f.bin", "af6072e450fc.bin", "93678d06f49a.bin", "12f30beab003.bin", "b6dd61259d55.bin", "d2ab87d7c20e.bin", "ae30c96b4598.bin", "cfbddbfd575e.bin", "d6bef7c798a9.bin", "05b1f3bdf0a5.bin", "01e7eba6b58c.bin", "07c987ce497d.bin", "b16cbf0b8f9d.bin", "98fc5372ec4e.bin", "bcd4db43cf4c.bin", "e9bd6448ae25.bin"], POST_FILES = ["08ed2c478b1a.bin", "a762b236c2fc.bin", "c3f8b28cbe37.bin", "fb13a54e30be.bin", "1c7fe8e0ae18.bin", "4c756396ffb8.bin"];
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; };
 const pages = []; let ready = false, turn = 0;
@@ -34,8 +53,86 @@ async function load() {
   for (const part of parts) for (const p of part) pages.push(p);
   ready = true; run();
 }
+
+// ---- Username search ----
+let posts = null, names = null, loadingPosts = null;
+const label = {Post: 'Forum post', Comment: 'Comment on an animation', Animation: 'Animation they made'};
+async function loadPosts() {
+  const parts = await Promise.all(POST_FILES.map(async f => {
+    const res = await fetch('data/' + f);
+    if (!res.ok) throw new Error(f);
+    return JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text());
+  }));
+  posts = parts.flat(); names = new Map();
+  for (const p of posts) {
+    const k = p[0].toLowerCase();
+    if (!names.has(k)) names.set(k, [p[0], 0]);
+    names.get(k)[1]++;
+  }
+}
+const like = (q, n) => [...names].filter(([k]) => k.includes(q))
+  .sort((a, b) => b[0].startsWith(q) - a[0].startsWith(q) || b[1][1] - a[1][1]).slice(0, n).map(x => x[1]);
+const plural = (n, w) => n.toLocaleString() + ' ' + w + (n === 1 ? '' : 's');
+function pick(list) {
+  const box = el('p', '', 'names');
+  for (const [name, n] of list) {
+    const b = el('button', name + ' (' + n + ')'); b.type = 'button';
+    b.onclick = () => { $('q').value = name; findUser(); };
+    box.append(b);
+  }
+  return box;
+}
+async function findUser() {
+  const mine = ++turn, q = $('q').value.trim().toLowerCase();
+  $('results').replaceChildren();
+  $('info').textContent = 'Loading usernames...';
+  try { await (loadingPosts ||= loadPosts()); }
+  catch { loadingPosts = null; $('info').textContent = "The usernames couldn't be loaded. Refresh the page to try again."; return; }
+  if (mine !== turn) return;
+  if (!q) { $('info').textContent = 'Type a username. ' + names.size.toLocaleString() + ' people have saved posts.'; return; }
+  const others = like(q, 13).filter(x => x[0].toLowerCase() !== q).slice(0, 12);
+  if (!names.has(q)) {
+    $('info').textContent = 'No saved posts by that exact username.' + (others.length ? ' Did you mean:' : '');
+    if (others.length) $('results').append(pick(others));
+    return;
+  }
+  const found = posts.filter(p => p[0].toLowerCase() === q).sort((a, b) => a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0);
+  const n = k => found.filter(p => p[1] === k).length;
+  $('info').textContent = names.get(q)[0] + ': ' + plural(n('Post'), 'forum post') + ', ' +
+    plural(n('Comment'), 'comment') + ' and ' + plural(n('Animation'), 'animation') + '. Newest first.';
+  if (others.length) { $('results').append(el('p', 'Similar usernames:', 'meta'), pick(others)); }
+  let shown = 0;
+  const more = el('button', 'Show more'); more.type = 'button';
+  more.onclick = () => {
+    for (const [, kind, date, title, text, stamp, url, anchor] of found.slice(shown, shown += 50)) {
+      const a = el('a', title || '(no title)'); a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://web.archive.org/web/' + stamp + '/' + url.split('#')[0] + (anchor ? '#' + anchor : '');
+      const h = el('h2'); h.append(a);
+      const [day, ago] = date.split('|');
+      const art = el('article');
+      art.append(h, el('p', label[kind] + (ago ? ', ' + ago + ' when saved on ' + day : day ? ', ' + day : ''), 'meta'));
+      if (text) {
+        const body = el('div', text.length > 700 ? text.slice(0, 600) + '...' : text, 'post'); art.append(body);
+        if (text.length > 700) {
+          const b = el('button', 'Show all of it', 'small'); b.type = 'button';
+          b.onclick = () => { body.textContent = text; b.remove(); }; art.append(b);
+        }
+      }
+      more.before(art);
+    }
+    more.hidden = shown >= found.length;
+  };
+  $('results').append(more); more.click();
+}
+const byUser = () => $('byuser').checked;
+function modeChanged() {
+  $('partialrow').hidden = byUser();
+  $('q').placeholder = byUser() ? 'Type a username, e.g. Loopy' : 'Type a name, e.g. Loopy';
+  run();
+}
 async function run(e) {
   if (e) e.preventDefault();
+  if (byUser()) return findUser();
   if (!ready) return;
   const mine = ++turn, q = $('q').value.trim(), low = q.toLowerCase(), partial = $('partial').checked, hide = $('nolists').checked;
   const n = pages.length.toLocaleString() + ' saved pages';
@@ -76,6 +173,6 @@ async function run(e) {
     const art = el('article'); art.append(h, meta, ul); $('results').append(art);
   }
 }
-document.querySelector('form').onsubmit = run; $('partial').onchange = $('nolists').onchange = run;
+document.querySelector('form').onsubmit = run; $('partial').onchange = run; $('bytext').onchange = $('byuser').onchange = modeChanged;
 load().catch(() => { $('info').textContent = "The pages couldn't be loaded. This only works once it's online. Try an up-to-date Chrome, Edge or Firefox on a computer."; });
 </script></html>
